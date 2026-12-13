@@ -5,7 +5,7 @@ SRC = $(wildcard src/*.c)
 OBJS = $(patsubst src/%.c,build/%.o,$(SRC))
 TESTS = $(patsubst test/%.c,build/%,$(wildcard test/Test*.c))
 
-.PHONY: all test lib clean
+.PHONY: all test lib demo clean
 all: lib
 
 # every test binary runs; any failing test fails the build
@@ -13,6 +13,12 @@ test: $(TESTS)
 	@for t in $(TESTS); do ./$$t || exit 1; done
 
 build/Test%: test/Test%.c $(SRC) unity/src/unity.c | build
+	$(CC) $(CFLAGS) $(SANITIZE) $^ -o $@
+
+demo: build/demo
+	./build/demo
+
+build/demo: demo/main.c $(SRC) | build
 	$(CC) $(CFLAGS) $(SANITIZE) $^ -o $@
 
 lib: build/libcutil.a
